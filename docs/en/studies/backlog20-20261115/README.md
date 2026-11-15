@@ -100,7 +100,7 @@ one changed roster bootstrap expectation; one named stale-quota diagnostic
 expectation; one source-extraction fixture after the startup helper split; the
 macOS lexical/canonical root alias in process census; and the anchor byte ceiling.
 State/ownership assertions were retained. The identity floor was shortened to
-2004 bytes without raising the 2048-byte ceiling, and its guide marker was
+2026 bytes without raising the 2048-byte ceiling, and its guide marker was
 reviewed/refreshed. Schema expectations now explicitly include the new field.
 
 The correction/pickup subset initially returned 61 passed and one test-only
@@ -130,3 +130,11 @@ engine checker to be integrated publicly before its deploy workflows can pass.
 
 Final pre-commit combined subset: **44 passed, 55 passed subtests** in 29.60s.
 Singleton/roster subset: **11 passed** in 7.64s, including canonical-root aliases.
+
+A subsequent clean-head run on `6a3d40f333d5af5c40af602736d55c12f670158f`
+reproduced an omitted explicit `idle is not DONE` wording witness after floor
+compaction. That run was deliberately interrupted after reproduction; it is not
+a complete passing result. The exact wording and the one-line keep-waiting rule
+were restored without changing the existing assertion or its byte ceiling. A
+new final local commit supersedes that source; the public branch is not updated
+while explicit public-destination authorization is pending.
