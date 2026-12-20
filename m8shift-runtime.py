@@ -17472,7 +17472,8 @@ the sole M8SHIFT.md writer; this companion owns only documented local sidecars."
     uwt.add_argument("--interval", type=float, default=USAGE_WATCH_INTERVAL_DEFAULT_S,
                      help="seconds between ticks; fractional values allowed (default: 60)")
     uwt.add_argument("--tick-timeout", type=float, default=0,
-                     help="whole fresh-probe deadline per tick (default: max(1, interval))")
+                     help=("whole fresh-probe deadline per tick (default: %g s, independent "
+                           "of --interval)" % USAGE_WATCH_PROBE_TIMEOUT_S))
     uwt.add_argument("--max-ticks", type=int, default=0,
                      help="bound the loop to N ticks (test seam; 0 = unbounded); exit code "
                           "is the final tick's guard code")

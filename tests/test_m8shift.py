@@ -424,6 +424,18 @@ class TestPureFunctions(unittest.TestCase):
                 runtime.usage_watch_tick_probe(args, "claude")
             self.assertEqual(seen[-1], expected)
         self.assertGreaterEqual(runtime.USAGE_WATCH_PROBE_TIMEOUT_S, 10.0)
+        # #565 re-review: the shipped help and RFC 040 state the same default.
+        help_text = subprocess.run(
+            [sys.executable, path, "usage", "watch", "--help"],
+            capture_output=True, text=True, timeout=30).stdout
+        flat = " ".join(help_text.split())
+        self.assertIn("default: %g s, independent of --interval"
+                      % runtime.USAGE_WATCH_PROBE_TIMEOUT_S, flat)
+        self.assertNotIn("max(1, interval)", flat)
+        rfc = open(os.path.join(REPO, "docs", "en", "rfc",
+                   "040-rfc-ai-session-usage-monitoring.md"), encoding="utf-8").read()
+        self.assertNotIn("max(1, interval)", rfc)
+        self.assertIn("default %g s" % runtime.USAGE_WATCH_PROBE_TIMEOUT_S, rfc)
 
     def test_usage_watch_observation_state_drives_read_health(self):
         """#313: a normalized snapshot is not a successful watcher read merely

@@ -1064,7 +1064,8 @@ watcher may not overwrite the adopted record from its `finally` path because
 every update is conditioned on pid plus lease id.
 
 Every tick invokes the existing snapshot path in a fresh subprocess group with
-a deadline (`--tick-timeout`, default `max(1, interval)`). An adapter or
+a deadline (`--tick-timeout`, default 30 s, independent of `--interval` since
+v4.5.0, #565). An adapter or
 Keychain call can therefore fail one tick but cannot freeze the long-lived
 loop. Health requires both a fresh tick and successful adapter reads: three
 consecutive unknown reads are degraded even while the pid and tick timestamp
