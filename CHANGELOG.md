@@ -2,6 +2,18 @@
 
 ## v4.5.0 — integration candidate (unreleased)
 
+- **Takeover evidence is part of the takeover (#564).** An instance takeover whose
+  state/instance-change evidence cannot be written now restores the previous LOCK
+  and fails, instead of reporting success with an unaudited holder instance.
+- **Watcher snapshot deadline independent of poll cadence (#565).** Without an
+  explicit `--tick-timeout`, a usage-watch tick waits the bounded probe default
+  instead of `max(1 s, interval)`, so a short interval no longer times out a fresh
+  interpreter under ordinary load.
+- **Observe public mirror freshness (#566, ported from the earlier 4.5 staging,
+  #278 option 4).** An optional read-only release script reports source/mirror
+  SHAs, commit-date gap and an explicit threshold. Different heads and incomplete
+  observations never report equality or imply CI coverage. No fetch, publication
+  or core network behavior is added.
 - **Advisory decision engine and native routing bridge (#560).** Add an optional
   deterministic risk/effort policy and a read-only bridge to the shipped runtime's
   model catalog. Capability, context, tier and effort checks distinguish resolved,
