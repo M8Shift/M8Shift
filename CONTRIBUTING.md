@@ -135,6 +135,13 @@ branches are its pre-release channel. If external testing ever requires a named
 candidate, `vG.R.C-rc.N` is the explicit escape hatch and must not be presented
 as the final release.
 
+## Public mirror evidence
+
+Before citing mirror CI for a source change, compare the observed heads with the
+optional [mirror freshness check](docs/en/mirror-freshness.md). Matching heads
+alone do not establish CI success; different heads cannot provide coverage for
+one another. A blocked publication remains an operator decision.
+
 ## Commits
 
 Branch per change; keep `main` green. Don't commit relay artefacts (`M8SHIFT.md`,
