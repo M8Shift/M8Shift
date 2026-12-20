@@ -61,7 +61,7 @@ def mirror_head(repository, branch):
     request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
                                                  "User-Agent": "M8Shift-mirror-freshness"})
     # No credentials, fetch, ref updates, pushes or implicit core-doctor network.
-    with urllib.request.urlopen(request, timeout=15) as response:
+    with urllib.request.urlopen(request, timeout=15) as response:  # nosec B310 - https-guarded literal
         payload = response.read(1024 * 1024 + 1)
     if len(payload) > 1024 * 1024:
         raise ValueError("response exceeds safety bound")
