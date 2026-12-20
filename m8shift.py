@@ -5352,8 +5352,7 @@ def append_instance_change_batch(before, after, actor, timestamp, reason, live_o
                                     ("instance_change", audit)],
                                    after["session"], timestamp=timestamp)
     except OSError as exc:
-        print("WARNING: instance takeover evidence write failed (%s); "
-              "the LOCK transition remains authoritative."
+        print("ERROR: instance takeover evidence write failed (%s)."
               % exc.__class__.__name__, file=sys.stderr)
         return False
     return True
@@ -12710,9 +12709,16 @@ def cmd_claim(args):
         write(set_lock(text, lk))
         guard.require_owned()
         if takeover_instance:
-            append_instance_change_batch(
-                before, lk, agent, t, takeover_reason,
-                live_override=bool(getattr(args, "live_override", False)))
+            # #564: the takeover is accepted only together with its auditable
+            # old/new instance evidence; without it the LOCK is restored.
+            if not append_instance_change_batch(
+                    before, lk, agent, t, takeover_reason,
+                    live_override=bool(getattr(args, "live_override", False))):
+                guard.require_owned()
+                write(text)
+                sys.exit("refused: instance takeover evidence could not be recorded; "
+                         "the previous LOCK was restored and the holder instance "
+                         "is unchanged.")
         else:
             append_state_transition(before, lk, agent, "claim", t, work_item=work_item)
         if getattr(args, "refresh", False):

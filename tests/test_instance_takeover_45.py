@@ -81,6 +81,28 @@ class InstanceTakeoverTests(unittest.TestCase):
         self.assertEqual(audit["previous_work_window_id"], state["previous_work_window_id"])
         self.assertEqual(audit["work_window_id"], state["work_window_id"])
 
+    def test_takeover_evidence_failure_restores_lock_and_fails(self):
+        """#564 review blocker: a takeover whose old/new evidence cannot be
+        written must not leave a rebound holder instance behind."""
+        self.claim_original()
+        before = self.relay()
+        ledger = self.root / "M8SHIFT.sessions.jsonl"
+        saved = ledger.read_bytes()
+        ledger.unlink()
+        ledger.mkdir()  # any read/replace of the ledger now raises OSError
+        try:
+            result = self.cli(
+                "claim", "claude", "--takeover-instance",
+                "--reason", "operator moved work to replacement process",
+                instance="manual-replacement")
+        finally:
+            ledger.rmdir()
+            ledger.write_bytes(saved)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("evidence could not be recorded", result.stderr)
+        self.assertEqual(self.relay(), before)
+        self.assertEqual(self.lock().get("holder_instance"), "manual-original")
+
     def test_takeover_requires_reason_and_declared_instance_without_mutation(self):
         self.claim_original()
         before = self.relay()
