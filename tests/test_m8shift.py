@@ -401,6 +401,30 @@ class TestPureFunctions(unittest.TestCase):
         self.assertTrue(success)
         self.assertEqual(findings[0]["check"], "usage.no_adapter")
 
+    def test_usage_watch_probe_deadline_ignores_short_poll_interval(self):
+        """#565 review blocker: --interval 0.01 left a 1 s deadline for a fresh
+        interpreter; the default deadline must be the bounded probe constant."""
+        path = os.path.join(REPO, "m8shift-runtime.py")
+        spec = importlib.util.spec_from_file_location(
+            "m8shift_runtime_probe_deadline_test", path)
+        runtime = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runtime)
+        payload = {"ok": True, "snapshots": [], "findings": []}
+        seen = []
+
+        def probe(argv, timeout):
+            seen.append(timeout)
+            return payload, ""
+
+        for tick_timeout, expected in ((0, runtime.USAGE_WATCH_PROBE_TIMEOUT_S),
+                                       (2.5, 2.5)):
+            args = argparse.Namespace(tick_timeout=tick_timeout, interval=0.01,
+                                      warn_threshold=0.8, limit_threshold=1.0)
+            with mock.patch.object(runtime, "run_usage_watch_probe", side_effect=probe):
+                runtime.usage_watch_tick_probe(args, "claude")
+            self.assertEqual(seen[-1], expected)
+        self.assertGreaterEqual(runtime.USAGE_WATCH_PROBE_TIMEOUT_S, 10.0)
+
     def test_usage_watch_observation_state_drives_read_health(self):
         """#313: a normalized snapshot is not a successful watcher read merely
         because the adapter process returned JSON."""

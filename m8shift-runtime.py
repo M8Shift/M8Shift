@@ -16010,9 +16010,19 @@ def run_usage_watch_probe(argv, timeout):
     return payload, ""
 
 
+def usage_watch_effective_tick_timeout(args):
+    """#565: the snapshot deadline is independent of the poll cadence.
+
+    A short --interval (tests, tight loops) must not shrink the time a fresh
+    interpreter gets to produce one snapshot; an explicit --tick-timeout wins.
+    """
+    if args.tick_timeout > 0:
+        return float(args.tick_timeout)
+    return USAGE_WATCH_PROBE_TIMEOUT_S
+
+
 def usage_watch_tick_probe(args, agent):
-    timeout = (args.tick_timeout if args.tick_timeout > 0
-               else max(1.0, float(args.interval)))
+    timeout = usage_watch_effective_tick_timeout(args)
     argv = [sys.executable, SELF_PATH, "usage", "snapshot", "--json",
             "--warn-threshold", str(args.warn_threshold),
         "--limit-threshold", str(args.limit_threshold)]
@@ -16114,8 +16124,7 @@ def register_usage_watch(args, agent):
         row = write_usage_watch(
             agent, mode="apply" if args.apply else "advisory",
             interval=args.interval, started=started, phase="running",
-            lease_id=lease_id, tick_timeout=(args.tick_timeout if args.tick_timeout > 0
-                                             else max(1.0, args.interval)),
+            lease_id=lease_id, tick_timeout=usage_watch_effective_tick_timeout(args),
             desired_state="running")
         row.update({"warn_threshold": args.warn_threshold,
                     "limit_threshold": args.limit_threshold,
