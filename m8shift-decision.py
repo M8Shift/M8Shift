@@ -8,7 +8,7 @@ import argparse
 import json
 import sys
 
-VERSION = "4.5.0"
+VERSION = "4.5.1"
 SCHEMA = "m8shift.routing.v1"
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 RISK_LEVELS = ("low", "moderate", "high", "critical")

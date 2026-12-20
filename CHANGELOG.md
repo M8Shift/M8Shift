@@ -1,6 +1,14 @@
 # Changelog
 
-## v4.5.0 — integration candidate (unreleased)
+## v4.5.1 — 2026-12-20
+
+- **Lint: annotate the mirror-freshness `urlopen` for Bandit B310 (#566).** The
+  check ported into 4.5.0 calls `urlopen` on an https-literal URL with a validated
+  owner/repository; it now carries the tree's `# nosec B310` convention so the
+  maintained Lint lane passes. No behavior change. Companion versions move in
+  lockstep to 4.5.1.
+
+## v4.5.0 — 2026-12-20
 
 - **Takeover evidence is part of the takeover (#564).** An instance takeover whose
   state/instance-change evidence cannot be written now restores the previous LOCK

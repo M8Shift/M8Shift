@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "4.5.0"
+VERSION = "4.5.1"
 HERE = Path(__file__).resolve().parent
 EFFORT_ORDER = ("minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 TIER_ORDER = ("economy", "balanced", "flagship")

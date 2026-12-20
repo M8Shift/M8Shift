@@ -1,6 +1,6 @@
 # Module reference
 
-Source version: **4.5.0**. Integration-candidate status and validation gates are
+Source version: **4.5.1**. Integration-candidate status and validation gates are
 recorded in the [release notes](../release-v4.5.0.md).
 
 M8Shift ships a small toolkit, not only `m8shift.py`. This section gives **one reference
